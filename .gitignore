@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Heavy artifacts (не тянем бинарники моделей в git)
+models/*.joblib
+models/*.pkl
+
+# Streamlit
+.streamlit/secrets.toml
