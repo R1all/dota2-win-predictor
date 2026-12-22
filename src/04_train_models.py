@@ -170,6 +170,61 @@ def main() -> None:
                 res_abl["test"]["accuracy"] - full_acc, 4)
             results["ablations"][model_name][abl] = res_abl
 
+    # ---------- Визуализация: матрица ошибок и ROC-кривые ----------
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    from sklearn.metrics import confusion_matrix, roc_curve
+
+    figs_dir = ROOT / "docs" / "figures"
+    figs_dir.mkdir(parents=True, exist_ok=True)
+    labels = ["Radiant победит", "Dire победит"]
+    y_test_np = np.asarray(y_test)
+
+    results["confusion_matrix"] = {}
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
+    for ax, title, key, fitted in (
+            (axes[0], "LogisticRegression (C=0.01)", "logreg", lr_fit),
+            (axes[1], "HistGradientBoosting", "histgb", h_fit)):
+        proba = fitted.predict_proba(X_test[all_cols])[:, 1]
+        pred = (proba >= 0.5).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_test_np, pred, labels=[0, 1]).ravel()
+        results["confusion_matrix"][key] = {
+            "tp_radiant_guessed": int(tp), "fn_radiant_missed": int(fn),
+            "fp_radiant_wrong": int(fp), "tn_dire_guessed": int(tn),
+        }
+        grid = np.array([[tp, fn], [fp, tn]])  # строки — факт, столбцы — прогноз
+        sns.heatmap(grid, annot=True, fmt="d", cmap="Blues", cbar=False,
+                    xticklabels=labels, yticklabels=labels, ax=ax)
+        acc = (tp + tn) / len(y_test_np)
+        ax.set_title(f"{title}\naccuracy {acc:.3f}")
+        ax.set_xlabel("Прогноз модели")
+        ax.set_ylabel("Факт")
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig_09_confusion_matrix.png", dpi=150)
+    plt.close(fig)
+    log("график: docs/figures/fig_09_confusion_matrix.png")
+
+    fig, ax = plt.subplots(figsize=(6.5, 5.5))
+    for key, fitted, color in (("logreg", lr_fit, "#4c72b0"),
+                               ("histgb", h_fit, "#c44e52")):
+        proba = fitted.predict_proba(X_test[all_cols])[:, 1]
+        fpr, tpr, _ = roc_curve(y_test_np, proba)
+        auc = results["models"][key]["test"]["roc_auc"]
+        ax.plot(fpr, tpr, color=color, label=f"{key} (AUC {auc:.3f})")
+    ax.plot([0, 1], [0, 1], color="grey", linestyle="--", linewidth=1,
+            label="случайное угадывание (AUC 0.5)")
+    ax.set_title("ROC-кривые на тестовой выборке")
+    ax.set_xlabel("False Positive Rate")
+    ax.set_ylabel("True Positive Rate")
+    ax.legend(loc="lower right")
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig_10_roc_curves.png", dpi=150)
+    plt.close(fig)
+    log("график: docs/figures/fig_10_roc_curves.png")
+
     # ---------- Интерпретируемость: топ коэффициентов логрега ----------
     coefs = lr_fit.named_steps["lr"].coef_[0]
     top = sorted(zip(all_cols, coefs), key=lambda t: -abs(t[1]))[:15]
