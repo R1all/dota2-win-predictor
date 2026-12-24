@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-01_collect_data.py — День 1: сбор сырых данных с OpenDota API.
+01_collect_data.py - Шаг 1: сбор сырых данных с OpenDota API.
 
 Что делает:
   1) Собирает любительские рейтинговые матчи (--target валидных, по умолчанию 20 000):
      - основной путь: пагинация /publicMatches по 100 матчей на запрос (стабильно ~1 c
-       на страницу); свежая «голова» ленты нераспарсена (составы из нулей) — она
+       на страницу); свежая «голова» ленты нераспарсена (составы из нулей) - она
        пролистывается автоматически и в цель не идёт;
-     - запасной путь: SQL к OpenDota Explorer (таблица public_matches) — быстрее
+     - запасной путь: SQL к OpenDota Explorer (таблица public_matches) - быстрее
        по числу запросов, но их сканы иногда виснут под нагрузкой.
   2) Сохраняет снапшот мета-статистики на дату сбора:
-     - data/heroes.csv     — справочник героев (/heroes);
-     - data/hero_stats.csv — паб- и про-статистика героев (/heroStats);
-     - data/matchups.csv   — матрица контр-пиков (/heroes/{id}/matchups, ~127 запросов).
-  3) Пишет data/collection_meta.json — дата снапшота, параметры сбора, контрольные числа.
+     - data/heroes.csv     - справочник героев (/heroes);
+     - data/hero_stats.csv - паб- и про-статистика героев (/heroStats);
+     - data/matchups.csv   - матрица контр-пиков (/heroes/{id}/matchups, ~127 запросов).
+  3) Пишет data/collection_meta.json - дата снапшота, параметры сбора, контрольные числа.
 
 Повторный запуск продолжает прошлый сбор: если data/raw_matches.csv уже существует,
 скрипт докачивает матчи с последнего собранного match_id, а не начинает с нуля.
@@ -169,7 +169,7 @@ def collect_matches_public(sess: ThrottledSession, target: int, min_duration: in
     """Основной путь: /publicMatches по 100 матчей, идём вниз по ленте, пока не
     наберём target ВАЛИДНЫХ матчей. Голова ленты нераспарсена (парсинг отстаёт на
     часы), поэтому после первой страницы прыгаем сразу на head_skip матчей назад.
-    initial + start_id — режим докачки: продолжить с уже собранного среза CSV
+    initial + start_id - режим докачки: продолжить с уже собранного среза CSV
     (курсор = минимальный собранный match_id), прыжок через голову не нужен."""
     records: list[dict] = list(initial or [])
     seen_ids: set[int] = {r["match_id"] for r in records}
@@ -245,7 +245,7 @@ def save_heroes(sess: ThrottledSession) -> pd.DataFrame:
 
 def save_hero_stats(sess: ThrottledSession) -> pd.DataFrame:
     """Тяжёлый эндпоинт (~2 МБ JSON); периодически лежит целиком. Отвечает либо
-    за секунды, либо никак — поэтому короткий таймаут вместо долгого ожидания."""
+    за секунды, либо никак - поэтому короткий таймаут вместо долгого ожидания."""
     stats = sess.get_json(f"{API}/heroStats", timeout=30)
     records = []
     for h in stats:
@@ -267,7 +267,7 @@ def save_hero_stats(sess: ThrottledSession) -> pd.DataFrame:
 
 def save_matchups(sess: ThrottledSession, hero_ids: list[int],
                   out_path: Path) -> tuple[pd.DataFrame, int]:
-    """Матрица контр-пиков: wins/advantage — с точки зрения hero_a против hero_b.
+    """Матрица контр-пиков: wins/advantage - с точки зрения hero_a против hero_b.
     Отказ одного героя не рушит остальные; пишем на диск каждые 20 героев.
     Возвращает (таблица, число героев, по которым данные не получены)."""
     rows: list[dict] = []
@@ -298,7 +298,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Сбор данных OpenDota")#?
     parser.add_argument("--target", type=int, default=20000, help="целевое число валидных матчей")#add_argument?
     parser.add_argument("--source", choices=["auto", "public", "explorer"], default="auto",
-                        help="public — стабильный REST; explorer — 1 запрос, но бывает виснет")
+                        help="public - стабильный REST; explorer - 1 запрос, но бывает виснет")
     parser.add_argument("--game-mode", type=int, default=22, help="22 = Ranked All Pick")
     parser.add_argument("--lobby-type", type=int, default=7, help="7 = ranked")
     parser.add_argument("--min-duration", type=int, default=900, help="отбросить короче, сек")
@@ -320,7 +320,7 @@ def main() -> None:
         "partial": False,
     }
 
-    # 1. Матчи (если есть прошлый сбор — продолжаем с него, а не начинаем заново)
+    # 1. Матчи (если есть прошлый сбор - продолжаем с него, а не начинаем заново)
     records: list[dict] = []
     start_id = None
     raw_path = DATA_DIR / "raw_matches.csv"
@@ -352,13 +352,13 @@ def main() -> None:
                     prev = pd.read_csv(raw_path)  # откат к последнему сохранённому срезу
                     records = prev.to_dict("records")
                     start_id = int(prev["match_id"].min())
-        if not records:  # API мёртв и собранного ничего нет — последний шанс, Explorer
+        if not records:  # API мёртв и собранного ничего нет - последний шанс, Explorer
             log.warning("publicMatches так и не ответил, пробую Explorer")
             records = collect_matches_explorer(sess, args.target, args)
             meta["source"] = "explorer"
         elif len(records) < args.target:
             meta["matches_partial"] = True
-            log.warning("Собрано %s из %s матчей — работаем с частичным срезом",
+            log.warning("Собрано %s из %s матчей - работаем с частичным срезом",
                         len(records), args.target)
 
     matches_df = rows_to_frame(records)
@@ -386,7 +386,7 @@ def main() -> None:
         except Exception as exc:
             meta["snapshot_errors"]["hero_stats"] = str(exc)
             log.warning("hero_stats не получен: %s (OpenDota иногда кладёт этот "
-                        "эндпоинт целиком — повторите запуск позже)", exc)
+                        "эндпоинт целиком - повторите запуск позже)", exc)
 
     if not args.skip_matchups and hero_ids and not (DATA_DIR / "matchups.csv").exists():
         matchups_path = DATA_DIR / "matchups.csv"

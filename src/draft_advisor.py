@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-draft_advisor.py — чистая логика Draft Advisor (без Streamlit).
+draft_advisor.py - чистая логика Draft Advisor (без Streamlit).
 
 Строит признак-вектор синтетического драфта «9 известных героев + кандидат»
 точно по формулам 03_prepare_features.py (те же α усадки, тот же порядок
@@ -29,7 +29,7 @@ ROLES = ("Carry", "Support", "Nuker", "Disabler", "Durable",
 
 
 def bracket_of(tier: float) -> int:
-    """Аналог 03_prepare_features.py: медаль = 10 единиц (Herald 10–15, …)."""
+    """Аналог 03_prepare_features.py: медаль = 10 единиц (Herald 10-15, …)."""
     return min(8, max(1, math.ceil((tier - 5) / 10)))
 
 
@@ -91,7 +91,7 @@ class Advisor:
                         key = (min(team[i], team[j]), max(team[i], team[j]))
                         syn_games[key] += 1
                         syn_wins[key] += win
-        # для синтетического драфта «текущего матча» нет — LOO не нужен
+        # для синтетического драфта «текущего матча» нет - LOO не нужен
         self.syn_shrunk = {p: (syn_wins[p] + self.a_syn * 0.5) / (g + self.a_syn)
                            for p, g in syn_games.items()}
 
@@ -164,7 +164,7 @@ class Advisor:
     # ---------- Рекомендация ----------
     def recommend(self, allies: list[int], enemies: list[int], tier: float,
                   side: str = "radiant", role: str | None = None) -> pd.DataFrame:
-        """allies — 4 героя вашей команды, enemies — 5 противника.
+        """allies - 4 героя вашей команды, enemies - 5 противника.
         Кандидат подставляется в пустой слот вашей стороны."""
         used = set(allies) | set(enemies)
         candidates = [h for h in self.hero_ids if h not in used]

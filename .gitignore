@@ -15,3 +15,6 @@ models/*.pkl
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Word/Excel временные файлы
+~$*

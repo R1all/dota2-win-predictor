@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """
-03_prepare_features.py — День 3: сборка матрицы признаков.
+03_prepare_features.py - Шаг 3: сборка матрицы признаков.
 
 Вход:  data/raw_matches.csv, data/heroes.csv, data/hero_stats.csv,
        data/matchups.csv, data/collection_meta.json
 Выход: data/features.csv (match_id, radiant_win, ~300 признаков)
        data/features_meta.json (группы признаков, параметры усадки, дата снапшота)
 
-Группы признаков (перечислены в features_meta.json — День 4 может исключать
+Группы признаков (перечислены в features_meta.json - Шаг 4 может исключать
 группы целиком для абляций):
-  one_hot    — 2×128 индикаторов «герой в команде Radiant/Dire»
-  quality    — сглаженные паб-винрейты героев: брекет-специфичные (по рангу матча)
+  one_hot    - 2×128 индикаторов «герой в команде Radiant/Dire»
+  quality    - сглаженные паб-винрейты героев: брекет-специфичные (по рангу матча)
                и общие, усреднённые по составу
-  pro        — сглаженные про-приоры (pro_win/pro_pick из снапшота)
-  popularity — log10(pub_pick) героев
-  roles      — счётчики ролей и melee/ranged по составам (+ разницы)
-  synergy    — средняя усаженная winrate пар ВНУТРИ команды (наша выборка, α=100)
-  counter    — средняя усаженная winrate ПРОТИВОСТОЯЩИХ пар (OpenDota, α=300)
-  context    — avg_rank_tier матча
+  pro        - сглаженные про-приоры (pro_win/pro_pick из снапшота)
+  popularity - log10(pub_pick) героев
+  roles      - счётчики ролей и melee/ranged по составам (+ разницы)
+  synergy    - средняя усаженная winrate пар ВНУТРИ команды (наша выборка, α=100)
+  counter    - средняя усаженная winrate ПРОТИВОСТОЯЩИХ пар (OpenDota, α=300)
+  context    - avg_rank_tier матча
 
-Анти-утечка: только предматчевая информация — драфт, ранг, внешние агрегаты
+Анти-утечка: только предматчевая информация - драфт, ранг, внешние агрегаты
 снапшота. duration/start_time в фичи не идут.
 
 Запуск: python src/03_prepare_features.py
@@ -39,7 +39,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
-# Параметры байесовской усадки (обоснование — docs/eda_summary.md, День 3)
+# Параметры байесовской усадки (обоснование - docs/eda_summary.md, Шаг 3)
 ALPHA_BRACKET = 200   # брекетные агрегаты OpenDota: счётчики десятки тысяч
 ALPHA_PUB = 200       # общий паб-винрейт героя
 ALPHA_PRO = 100       # про-матчи: у части героев счётчики ~десятки
@@ -56,7 +56,7 @@ def log(msg: str) -> None:
 
 def bracket_of(tier: float) -> int:
     """avg_rank_tier -> номер брекета heroStats (1=Herald … 8=Immortal).
-    Медаль занимает 10 единиц (Herald 10–15, Guardian 20–25, …): 45 -> 4, 51 -> 5."""
+    Медаль занимает 10 единиц (Herald 10-15, Guardian 20-25, …): 45 -> 4, 51 -> 5."""
     return min(8, max(1, math.ceil((tier - 5) / 10)))
 
 

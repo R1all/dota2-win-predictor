@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-04_train_models.py — День 4: обучение и сравнение моделей.
+04_train_models.py - Шаг 4: обучение и сравнение моделей.
 
 Вход:  data/features.csv, data/features_meta.json
 Выход: models/lr.joblib, models/histgb.joblib, models/metrics.json
@@ -195,7 +195,7 @@ def main() -> None:
             "tp_radiant_guessed": int(tp), "fn_radiant_missed": int(fn),
             "fp_radiant_wrong": int(fp), "tn_dire_guessed": int(tn),
         }
-        grid = np.array([[tp, fn], [fp, tn]])  # строки — факт, столбцы — прогноз
+        grid = np.array([[tp, fn], [fp, tn]])  # строки - факт, столбцы - прогноз
         sns.heatmap(grid, annot=True, fmt="d", cmap="Blues", cbar=False,
                     xticklabels=labels, yticklabels=labels, ax=ax)
         acc = (tp + tn) / len(y_test_np)
