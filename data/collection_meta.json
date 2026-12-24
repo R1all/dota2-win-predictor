@@ -1,0 +1,14 @@
+{
+  "collected_at_utc": "2026-12-21T17:59:52+00:00",
+  "target": 20000,
+  "filters": {
+    "game_mode": 22,
+    "lobby_type": 7,
+    "min_duration": 900
+  },
+  "partial": false,
+  "resumed_from_rows": 11958,
+  "source": "publicMatches",
+  "n_matches_valid": 20015,
+  "snapshot_errors": {}
+}
