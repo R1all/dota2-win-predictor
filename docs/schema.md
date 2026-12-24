@@ -89,7 +89,7 @@ matches ──1:N── match_heroes ──N:1── heroes ──1:1── hero
 
 ## Ограничения целостности
 
-- `match_id` уникален (дубликаты исключены при сборе и проверены: 0);
+- `match_id` уникален;
 - каждый матч содержит ровно 5+5 героев, все id > 0 и присутствуют в `heroes`;
 - `radiant_win`, `avg_rank_tier` без пропусков (unranked без ранга отфильтрован);
 - `game_mode = 22` и `lobby_type = 7` enforced в `row_to_record` обеих веток сбора.
